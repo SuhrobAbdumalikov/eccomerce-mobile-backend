@@ -1,0 +1,29 @@
+{
+  "name": "eccomerce-mobile-backend",
+  "version": "1.0.0",
+  "description": "This is eccomerce mobile app backend",
+  "main": "src/server.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": " nodemon src/server.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-validator": "^7.0.1",
+    "http-status-codes": "^2.3.0",
+    "mongoose": "^8.3.5",
+    "nodemon": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.12.12",
+    "husky": "^9.0.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
