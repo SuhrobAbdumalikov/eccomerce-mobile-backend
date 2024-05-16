@@ -1,9 +1,12 @@
 import hashBcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
-import { RegisterRequest } from "../types/auth.d";
+import { LoginRequest, RegisterRequest } from "../types/auth.d";
 import { USER_MODEL } from "../modules";
 import { StatusCodes } from "http-status-codes";
 import { Request, Response } from "express";
+import { SuperAdminRequest } from "../types/super-admin";
+import { ADMIN_KEY, JWT_SECRET_KEY, ROLES } from "../constants";
 
 export const AuthController = {
   //!register
@@ -38,14 +41,98 @@ export const AuthController = {
   },
 
   //!super admin
-  superAdmin: async (req: Request, res: Response) => {},
+  superAdmin: async (req: Request, res: Response) => {
+    const { email, full_name, password, reg_key }: SuperAdminRequest = req.body;
+
+    if (email && full_name && password && reg_key) {
+      const hashingPassword = await hashBcrypt.hash(password, 10);
+      const super_admin = await USER_MODEL.findOne({ email });
+
+      if (super_admin) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: "Super admin already exists",
+        });
+      } else {
+        if (reg_key !== ADMIN_KEY) {
+          return res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: "Invalid registration key",
+          });
+        } else {
+          await USER_MODEL.create({
+            full_name,
+            email,
+            password: hashingPassword,
+            role: ROLES.SUPER_ADMIN,
+          });
+          res.status(StatusCodes.CREATED).json({
+            success: true,
+            message: "Super admin created successfully",
+          });
+        }
+      }
+    } else {
+      res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+  },
 
   //!login
-  login: async (req: Request, res: Response) => {},
+  login: async (req: Request, res: Response) => {
+    const { email, password }: LoginRequest = req.body;
+    if (email && password) {
+      const user = await USER_MODEL.findOne({ email });
+      if (user) {
+        const isMatch = await hashBcrypt.compare(password, user.password);
+        if (isMatch) {
+          const token = jwt.sign({ id: user._id }, JWT_SECRET_KEY, {
+            expiresIn: "1d",
+          });
+          return res
+            .status(StatusCodes.OK)
+            .json({ success: true, message: "Login successful", token });
+        } else {
+          return res
+            .status(StatusCodes.BAD_REQUEST)
+            .json({ success: false, message: "Password is incorrect" });
+        }
+      } else {
+        return res
+          .status(StatusCodes.BAD_REQUEST)
+          .json({ success: false, message: "User not found" });
+      }
+    } else {
+      res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+  },
 
   //!me
-  getMe: async (req: Request, res: Response) => {},
+  getMe: async (req: Request, res: Response) => {
+    const { user } = req.body;
+    if (!user) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, message: "User not found" });
+    } else {
+      return res.status(StatusCodes.OK).json({ success: true, data: user });
+    }
+  },
 
   //!users
-  getUsers: async (req: Request, res: Response) => {},
+  getUsers: async (req: Request, res: Response) => {
+    const users = await USER_MODEL.find({ role: ROLES.USER });
+    if (!users) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, message: "Users not found" });
+    } else {
+      return res.status(StatusCodes.OK).json({ success: true, data: users });
+    }
+  },
 };

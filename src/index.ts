@@ -1,15 +1,10 @@
-import mongoose from "mongoose";
-import server from "./server";
-import { MONGODB_URL, PORT } from "./constants";
+import express from "express";
+import { routes } from "./routes";
 
-mongoose
-  .connect(MONGODB_URL)
-  .then(() => {
-    console.log("🚀 ~ Database is connected successfully");
-    server.listen(PORT, () => {
-      console.log(`🚀 ~ Server is running on port: ${PORT}`);
-    });
-  })
-  .catch((error) => {
-    console.log(error);
-  });
+const server = express();
+server.use(express.json());
+
+//! Routes
+routes.forEach(({ path, route }) => server.use(path, route));
+
+export default server;

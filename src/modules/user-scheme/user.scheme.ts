@@ -37,4 +37,8 @@ export const USER_SCHEMA = new mongoose.Schema({
     default: "USER",
     type: String,
   },
+  reg_key: {
+    type: String,
+    required: false,
+  },
 });

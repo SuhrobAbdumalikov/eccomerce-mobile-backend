@@ -1,10 +1,15 @@
-import express from "express";
+import mongoose from "mongoose";
+import server from ".";
+import { MONGODB_URL, PORT } from "./constants";
 
-const server = express();
-server.use(express.json());
-
-server.get("/", (req, res) => {
-  res.send("Hello World!");
-});
-
-export default server;
+mongoose
+  .connect(MONGODB_URL)
+  .then(() => {
+    console.log("🚀 ~ Database is connected successfully");
+    server.listen(PORT, () => {
+      console.log(`🚀 ~ Server is running on port: ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.log(error);
+  });

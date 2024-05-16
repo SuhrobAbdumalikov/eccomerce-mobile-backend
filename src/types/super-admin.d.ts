@@ -1,13 +1,12 @@
 export interface SuperAdminRequest {
-  body: {
-    username: string;
-    email: string;
-    password: string;
-  };
+  full_name: string;
+  email: string;
+  password: string;
+  reg_key: string;
+  role?: string;
 }
 
 export interface SuperAdminResponse {
   success: boolean;
   message: string;
-  reg_key: string;
 }
