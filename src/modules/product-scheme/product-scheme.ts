@@ -25,4 +25,8 @@ export const PRODUCT_SCHEME = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  rating: {
+    type: Number,
+    required: true,
+  },
 });

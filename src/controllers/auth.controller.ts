@@ -11,128 +11,138 @@ import { ADMIN_KEY, JWT_SECRET_KEY, ROLES } from "../constants";
 export const AuthController = {
   //!register
   register: async (req: Request, res: Response) => {
-    const { full_name, email, password }: RegisterRequest = req.body;
+    try {
+      const { full_name, email, password }: RegisterRequest = req.body;
 
-    if (full_name && email && password) {
-      const hashingPassword = await hashBcrypt.hash(password, 10);
-      const user = await USER_MODEL.findOne({ email });
+      if (full_name && email && password) {
+        const hashingPassword = await hashBcrypt.hash(password, 10);
+        const user = await USER_MODEL.findOne({ email });
 
-      if (user) {
-        return res
-          .status(StatusCodes.BAD_REQUEST)
-          .json({ success: false, message: "User already exists" });
+        if (user) {
+          throw Error("User already exists");
+        } else {
+          await USER_MODEL.create({
+            full_name,
+            email,
+            password: hashingPassword,
+          });
+          res.status(StatusCodes.CREATED).json({
+            success: true,
+            message: "User created successfully",
+          });
+        }
       } else {
-        await USER_MODEL.create({
-          full_name,
-          email,
-          password: hashingPassword,
-        });
-        res.status(StatusCodes.CREATED).json({
-          success: true,
-          message: "User created successfully",
-        });
+        throw Error("All fields are required");
       }
-    } else {
+    } catch (error) {
       res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: "All fields are required",
+        message: error.message,
       });
     }
   },
 
   //!super admin
   superAdmin: async (req: Request, res: Response) => {
-    const { email, full_name, password, reg_key }: SuperAdminRequest = req.body;
+    try {
+      const { email, full_name, password, reg_key }: SuperAdminRequest =
+        req.body;
 
-    if (email && full_name && password && reg_key) {
-      const hashingPassword = await hashBcrypt.hash(password, 10);
-      const super_admin = await USER_MODEL.findOne({ email });
+      if (email && full_name && password && reg_key) {
+        const hashingPassword = await hashBcrypt.hash(password, 10);
+        const super_admin = await USER_MODEL.findOne({ email });
 
-      if (super_admin) {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-          success: false,
-          message: "Super admin already exists",
-        });
-      } else {
-        if (reg_key !== ADMIN_KEY) {
-          return res.status(StatusCodes.BAD_REQUEST).json({
-            success: false,
-            message: "Invalid registration key",
-          });
+        if (super_admin) {
+          throw Error("Super admin already exists");
         } else {
-          await USER_MODEL.create({
-            full_name,
-            email,
-            password: hashingPassword,
-            role: ROLES.SUPER_ADMIN,
-          });
-          res.status(StatusCodes.CREATED).json({
-            success: true,
-            message: "Super admin created successfully",
-          });
+          if (reg_key !== ADMIN_KEY) {
+            throw Error("Invalid registration key");
+          } else {
+            await USER_MODEL.create({
+              full_name,
+              email,
+              password: hashingPassword,
+              role: ROLES.SUPER_ADMIN,
+            });
+            res.status(StatusCodes.CREATED).json({
+              success: true,
+              message: "Super admin created successfully",
+            });
+          }
         }
+      } else {
+        throw Error("All fields are required");
       }
-    } else {
+    } catch (error) {
       res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: "All fields are required",
+        message: error.message,
       });
     }
   },
 
   //!login
   login: async (req: Request, res: Response) => {
-    const { email, password }: LoginRequest = req.body;
-    if (email && password) {
-      const user = await USER_MODEL.findOne({ email });
-      if (user) {
-        const isMatch = await hashBcrypt.compare(password, user.password);
-        if (isMatch) {
-          const token = jwt.sign({ id: user._id }, JWT_SECRET_KEY, {
-            expiresIn: "1d",
-          });
-          return res
-            .status(StatusCodes.OK)
-            .json({ success: true, message: "Login successful", token });
+    try {
+      const { email, password }: LoginRequest = req.body;
+      if (email && password) {
+        const user = await USER_MODEL.findOne({ email });
+        if (user) {
+          const isMatch = await hashBcrypt.compare(password, user.password);
+          if (isMatch) {
+            const token = jwt.sign({ id: user._id }, JWT_SECRET_KEY, {
+              expiresIn: "1d",
+            });
+            return res
+              .status(StatusCodes.OK)
+              .json({ success: true, message: "Login successful", token });
+          } else {
+            throw Error("Password is incorrect");
+          }
         } else {
-          return res
-            .status(StatusCodes.BAD_REQUEST)
-            .json({ success: false, message: "Password is incorrect" });
+          throw Error("User not found");
         }
       } else {
-        return res
-          .status(StatusCodes.BAD_REQUEST)
-          .json({ success: false, message: "User not found" });
+        throw Error("All fields are required");
       }
-    } else {
+    } catch (error) {
       res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: "All fields are required",
+        message: error.message,
       });
     }
   },
 
   //!me
   getMe: async (req: Request, res: Response) => {
-    const { user } = req.body;
-    if (!user) {
+    try {
+      const { user } = req.body;
+
+      if (!user) {
+        throw Error("User not found");
+      } else {
+        return res.status(StatusCodes.OK).json({ success: true, data: user });
+      }
+    } catch (error) {
       return res
         .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, message: "User not found" });
-    } else {
-      return res.status(StatusCodes.OK).json({ success: true, data: user });
+        .json({ success: false, message: error.message });
     }
   },
 
   //!users
   getUsers: async (req: Request, res: Response) => {
-    const users = await USER_MODEL.find({ role: ROLES.USER });
-    if (!users) {
+    try {
+      const users = await USER_MODEL.find({ role: ROLES.USER });
+      if (!users) {
+        throw Error("Users not found");
+      } else {
+        return res.status(StatusCodes.OK).json({ success: true, data: users });
+      }
+    } catch (error) {
       return res
         .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, message: "Users not found" });
-    } else {
-      return res.status(StatusCodes.OK).json({ success: true, data: users });
+        .json({ success: false, message: error.message });
     }
   },
 };

@@ -3,11 +3,14 @@ import { StatusCodes } from "http-status-codes";
 
 export const CheckRole =
   (role: string) => async (req: Request, res: Response, next: NextFunction) => {
-    if (req.body.user.role === role) {
+    try {
+      if (req.body.user.role !== role) {
+        throw Error("Forbidden");
+      }
       next();
-    } else {
+    } catch (error) {
       res
-        .status(StatusCodes.METHOD_NOT_ALLOWED)
-        .json({ success: false, message: "You are not allowed" });
+        .status(StatusCodes.FORBIDDEN)
+        .json({ success: false, message: error.message });
     }
   };
