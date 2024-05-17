@@ -88,7 +88,10 @@ export const AuthController = {
       if (email && password) {
         const user = await USER_MODEL.findOne({ email });
         if (user) {
-          const isMatch = await hashBcrypt.compare(password, user.password);
+          const isMatch = await hashBcrypt.compare(
+            password,
+            user.password as string
+          );
           if (isMatch) {
             const token = jwt.sign({ id: user._id }, JWT_SECRET_KEY, {
               expiresIn: "1d",
@@ -138,6 +141,43 @@ export const AuthController = {
         throw Error("Users not found");
       } else {
         return res.status(StatusCodes.OK).json({ success: true, data: users });
+      }
+    } catch (error) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, message: error.message });
+    }
+  },
+
+  //!update user
+  updateUser: async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const {
+        full_name,
+        email,
+        password,
+        phone,
+        address,
+        city,
+        country,
+        avatar,
+      }: RegisterRequest = req.body;
+      const user = await USER_MODEL.findByIdAndUpdate(id, {
+        full_name,
+        email,
+        password,
+        phone,
+        address,
+        city,
+        country,
+        avatar,
+      });
+
+      if (!user) {
+        throw Error("User not found");
+      } else {
+        return res.status(StatusCodes.OK).json({ success: true, data: user });
       }
     } catch (error) {
       return res

@@ -7,6 +7,7 @@ export interface RegisterRequest {
   city?: string;
   country?: string;
   avatar?: string;
+  liked_products?: string[];
   role?: string;
 }
 

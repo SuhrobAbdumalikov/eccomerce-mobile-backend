@@ -37,8 +37,8 @@ export const USER_SCHEMA = new mongoose.Schema({
     default: "USER",
     type: String,
   },
-  reg_key: {
-    type: String,
+  liked_products: {
+    type: Array,
     required: false,
   },
 });
