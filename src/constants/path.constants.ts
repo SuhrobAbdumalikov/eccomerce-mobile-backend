@@ -1,5 +1,6 @@
 export enum PATH {
   AUTH = "/auth",
-  PRODUCT = "/product",
+  PRODUCTS = "/products",
   UPLOAD = "/upload",
+  USERS = "/users",
 }

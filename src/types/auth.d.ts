@@ -3,11 +3,9 @@ export interface RegisterRequest {
   email: string;
   password: string;
   phone?: string;
-  address?: string;
   city?: string;
-  country?: string;
+  location?: string;
   avatar?: string;
-  liked_products?: string[];
   role?: string;
 }
 

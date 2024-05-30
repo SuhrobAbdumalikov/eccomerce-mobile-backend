@@ -17,15 +17,11 @@ export const USER_SCHEMA = new mongoose.Schema({
     type: String,
     required: false,
   },
-  address: {
-    type: String,
-    required: false,
-  },
   city: {
     type: String,
     required: false,
   },
-  country: {
+  location: {
     type: String,
     required: false,
   },
@@ -36,9 +32,5 @@ export const USER_SCHEMA = new mongoose.Schema({
   role: {
     default: "USER",
     type: String,
-  },
-  liked_products: {
-    type: Array,
-    required: false,
   },
 });

@@ -8,9 +8,9 @@ import { Request, Response } from "express";
 import { SuperAdminRequest } from "../types/super-admin";
 import { ADMIN_KEY, JWT_SECRET_KEY, ROLES } from "../constants";
 
-export const AuthController = {
+export class AuthController {
   //!register
-  register: async (req: Request, res: Response) => {
+  public static async register(req: Request, res: Response) {
     try {
       const { full_name, email, password }: RegisterRequest = req.body;
 
@@ -40,10 +40,10 @@ export const AuthController = {
         message: error.message,
       });
     }
-  },
+  }
 
   //!super admin
-  superAdmin: async (req: Request, res: Response) => {
+  public static async superAdmin(req: Request, res: Response) {
     try {
       const { email, full_name, password, reg_key }: SuperAdminRequest =
         req.body;
@@ -79,10 +79,10 @@ export const AuthController = {
         message: error.message,
       });
     }
-  },
+  }
 
   //!login
-  login: async (req: Request, res: Response) => {
+  public static async login(req: Request, res: Response) {
     try {
       const { email, password }: LoginRequest = req.body;
       if (email && password) {
@@ -114,10 +114,10 @@ export const AuthController = {
         message: error.message,
       });
     }
-  },
+  }
 
   //!me
-  getMe: async (req: Request, res: Response) => {
+  public static getMe(req: Request, res: Response) {
     try {
       const { user } = req.body;
 
@@ -131,58 +131,5 @@ export const AuthController = {
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, message: error.message });
     }
-  },
-
-  //!users
-  getUsers: async (req: Request, res: Response) => {
-    try {
-      const users = await USER_MODEL.find({ role: ROLES.USER });
-      if (!users) {
-        throw Error("Users not found");
-      } else {
-        return res.status(StatusCodes.OK).json({ success: true, data: users });
-      }
-    } catch (error) {
-      return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, message: error.message });
-    }
-  },
-
-  //!update user
-  updateUser: async (req: Request, res: Response) => {
-    try {
-      const { id } = req.params;
-      const {
-        full_name,
-        email,
-        password,
-        phone,
-        address,
-        city,
-        country,
-        avatar,
-      }: RegisterRequest = req.body;
-      const user = await USER_MODEL.findByIdAndUpdate(id, {
-        full_name,
-        email,
-        password,
-        phone,
-        address,
-        city,
-        country,
-        avatar,
-      });
-
-      if (!user) {
-        throw Error("User not found");
-      } else {
-        return res.status(StatusCodes.OK).json({ success: true, data: user });
-      }
-    } catch (error) {
-      return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, message: error.message });
-    }
-  },
-};
+  }
+}

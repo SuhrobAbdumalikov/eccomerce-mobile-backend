@@ -13,16 +13,16 @@ export const PRODUCT_SCHEME = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  old_price: {
+    type: String,
+    required: true,
+  },
   category: {
     type: String,
     required: true,
   },
   image: {
     type: String,
-    required: true,
-  },
-  quantity: {
-    type: Number,
     required: true,
   },
   rating: {
