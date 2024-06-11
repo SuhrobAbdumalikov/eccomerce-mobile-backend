@@ -50,6 +50,8 @@ export class UserController {
         city,
         location,
         avatar,
+        gender,
+        birthday,
       }: RegisterRequest = req.body;
       const user = await USER_MODEL.findByIdAndUpdate(id, {
         full_name,
@@ -59,6 +61,8 @@ export class UserController {
         city,
         location,
         avatar,
+        gender,
+        birthday,
       });
 
       if (!user) {

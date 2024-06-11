@@ -29,6 +29,14 @@ export const USER_SCHEMA = new mongoose.Schema({
     type: String,
     required: false,
   },
+  gender: {
+    type: String,
+    required: false,
+  },
+  birthday: {
+    type: String,
+    required: false,
+  },
   role: {
     default: "USER",
     type: String,

@@ -6,6 +6,8 @@ export interface RegisterRequest {
   city?: string;
   location?: string;
   avatar?: string;
+  gender?: string;
+  birthday?: string;
   role?: string;
 }
 
